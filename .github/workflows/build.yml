@@ -1,0 +1,22 @@
+name: Build LeviSkill
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o -q "$(ls *.zip | sort -V | tail -n 1)" -d _src
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: mvn -B -f _src/pom.xml clean package
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          files: _src/target/LeviSkill-*.jar
